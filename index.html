@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PocketPlay | Multi Game Console</title>
+<style>
+:root {
+  --bg: #050611;
+  --panel: rgba(14, 18, 38, .72);
+  --panel2: rgba(255, 255, 255, .065);
+  --line: rgba(156, 190, 255, .2);
+  --text: #f7f8ff;
+  --muted: #9faad0;
+  --cyan: #20e7ff;
+  --blue: #5277ff;
+  --pink: #ff46d7;
+  --green: #69ffba;
+  --yellow: #ffd166;
+  --red: #ff5777;
+  --radius: 24px;
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font);
+  background:
+    radial-gradient(circle at 18% 8%, rgba(82,119,255,.28), transparent 28rem),
+    radial-gradient(circle at 86% 16%, rgba(255,70,215,.18), transparent 30rem),
+    radial-gradient(circle at 58% 92%, rgba(32,231,255,.16), transparent 35rem),
+    linear-gradient(135deg, #03040b, #080b1c 52%, #040511);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(circle at center, #000 0 58%, transparent 83%);
+}
+
+button, input { font: inherit; }
+button {
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.shell {
+  width: min(1450px, calc(100% - 28px));
+  margin: 0 auto;
+}
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(32,231,255,.18), transparent 30rem), #040511;
+  animation: bootOut .8s ease 1.55s forwards;
+}
+
+.loader-box {
+  width: min(650px, calc(100vw - 42px));
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: rgba(12, 16, 34, .68);
+  backdrop-filter: blur(24px);
+  text-align: center;
+  box-shadow: 0 30px 100px rgba(0,0,0,.45), 0 0 70px rgba(82,119,255,.2);
+}
+
+.loader-logo {
+  font-size: clamp(2.05rem, 9vw, 4.35rem);
+  line-height: 1;
+  font-weight: 950;
+  text-transform: uppercase;
+  background: linear-gradient(100deg, #fff, var(--cyan), var(--pink), #fff);
+  background-size: 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textRun 2.5s linear infinite;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.loader small {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.loadbar {
+  height: 9px;
+  margin-top: 20px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,.08);
+}
+
+.loadbar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--cyan), var(--blue), var(--pink));
+  animation: fillBar 1.35s ease forwards;
+}
+
+.particles {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 16px var(--c);
+  animation: floatUp var(--d) linear infinite;
+}
+
+.topbar {
+  position: sticky;
+  top: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: rgba(7, 10, 22, .66);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 22px 80px rgba(0,0,0,.32);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+
+.mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: conic-gradient(from 180deg, var(--cyan), var(--blue), var(--pink), var(--cyan));
+  box-shadow: 0 0 30px rgba(32,231,255,.32);
+  position: relative;
+}
+
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 8px;
+  background: #080b1c;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nav button, .ghost {
+  padding: 10px 13px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(255,255,255,.1);
+  color: var(--muted);
+  transition: .22s ease;
+}
+
+.nav button:hover, .ghost:hover {
+  color: #fff;
+  border-color: rgba(32,231,255,.45);
+  box-shadow: 0 0 22px rgba(32,231,255,.16);
+}
+
+.primary {
+  padding: 12px 17px;
+  border-radius: 999px;
+  color: #03040b;
+  font-weight: 950;
+  background: linear-gradient(90deg, var(--cyan), var(--blue), var(--pink));
+  box-shadow: 0 0 35px rgba(82,119,255,.38);
+  transition: .22s ease;
+}
+
+.primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12) saturate(1.18);
+}
+
+.hero {
+  min-height: 54vh;
+  display: grid;
+  grid-template-columns: minmax(300px, .85fr) minmax(320px, 1.15fr);
+  gap: 24px;
+  align-items: center;
+  padding: 54px 0 26px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  color: #d8fbff;
+  border: 1px solid rgba(32,231,255,.28);
+  background: rgba(32,231,255,.07);
+  text-transform: uppercase;
+  letter-spacing: .17em;
+  font-size: .74rem;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 14px var(--green);
+}
+
+h1 {
+  margin: 18px 0 14px;
+  font-size: clamp(3.2rem, 9vw, 8.2rem);
+  line-height: .86;
+  font-weight: 950;
+  text-transform: uppercase;
+  background: linear-gradient(105deg, #fff 6%, var(--cyan), var(--blue), var(--pink) 86%);
+  background-size: 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 45px rgba(82,119,255,.28));
+  animation: textRun 7s linear infinite;
+}
+
+.hero p {
+  max-width: 620px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.score-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.score-card, .glass {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.025)),
+    var(--panel);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 24px 80px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.09);
+}
+
+.score-card {
+  padding: 15px;
+}
+
+.score-card strong {
+  display: block;
+  font-size: 1.5rem;
+}
+
+.score-card span {
+  color: var(--muted);
+  text-transform: uppercase;
+  font-size: .75rem;
+}
+
+.arcade-screen {
+  min-height: 420px;
+  border-radius: 34px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 40% 22%, rgba(32,231,255,.16), transparent 13rem),
+    radial-gradient(circle at 72% 68%, rgba(255,70,215,.15), transparent 16rem),
+    rgba(7,10,22,.72);
+  box-shadow: 0 34px 120px rgba(0,0,0,.42), 0 0 80px rgba(32,231,255,.12);
+}
+
+.arcade-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(255,255,255,.03) 50%, transparent 50%) 0 0 / 100% 6px,
+    radial-gradient(circle at center, transparent, rgba(0,0,0,.42));
+  pointer-events: none;
+}
+
+.cabinet-art {
+  position: absolute;
+  inset: 26px;
+  display: grid;
+  place-items: center;
+}
+
+.neon-ring {
+  width: min(360px, 70vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.08) 0 34%, transparent 35%),
+    conic-gradient(var(--cyan), var(--pink), var(--blue), var(--green), var(--cyan));
+  filter: drop-shadow(0 0 40px rgba(32,231,255,.35));
+  animation: rotate 12s linear infinite;
+}
+
+.play-chip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 138px;
+  height: 138px;
+  border-radius: 34px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.2);
+  backdrop-filter: blur(18px);
+  font-weight: 950;
+  text-align: center;
+  box-shadow: inset 0 0 35px rgba(255,255,255,.05), 0 0 45px rgba(255,70,215,.2);
+}
+
+.games {
+  padding: 28px 0 70px;
+}
+
+.section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5.2vw, 4.5rem);
+  line-height: .92;
+  text-transform: uppercase;
+}
+
+.section-head p {
+  max-width: 560px;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.game-list {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.game-tab {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 11px;
+  align-items: center;
+  min-height: 68px;
+  padding: 11px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.09);
+  text-align: left;
+  transition: .22s ease;
+}
+
+.game-tab:hover, .game-tab.active {
+  transform: translateY(-2px);
+  border-color: rgba(32,231,255,.44);
+  box-shadow: 0 18px 45px rgba(0,0,0,.18), 0 0 24px rgba(32,231,255,.12);
+}
+
+.game-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  color: #03040b;
+  font-weight: 950;
+  background: var(--accent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent), transparent 48%);
+}
+
+.game-tab b { display: block; }
+.game-tab small { color: var(--muted); }
+.badge {
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+.game-stage {
+  min-height: 680px;
+  padding: 16px;
+}
+
+.stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.stage-head h3 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.stage-head p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.stage-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.game-panel {
+  min-height: 520px;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.09);
+  background:
+    radial-gradient(circle at 30% 15%, rgba(32,231,255,.08), transparent 18rem),
+    rgba(255,255,255,.035);
+  overflow: hidden;
+  position: relative;
+}
+
+.hud {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.hud-item {
+  padding: 9px 11px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.065);
+  color: var(--muted);
+}
+
+.hud-item strong { color: #fff; }
+
+.canvas-wrap, .center-game {
+  min-height: 458px;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+canvas.game-canvas {
+  width: min(100%, 560px);
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: #060914;
+  box-shadow: inset 0 0 45px rgba(32,231,255,.06), 0 0 40px rgba(0,0,0,.22);
+}
+
+canvas.wide-canvas {
+  aspect-ratio: 4 / 3;
+}
+
+.ttt-board {
+  width: min(420px, 92vw);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.ttt-cell {
+  aspect-ratio: 1;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  font-size: clamp(2.4rem, 12vw, 4.8rem);
+  font-weight: 950;
+  color: var(--cyan);
+  box-shadow: inset 0 0 25px rgba(255,255,255,.035);
+}
+
+.memory-grid {
+  width: min(520px, 94vw);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.memory-card {
+  aspect-ratio: 1;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: linear-gradient(135deg, rgba(32,231,255,.12), rgba(255,70,215,.12));
+  display: grid;
+  place-items: center;
+  font-size: clamp(1.8rem, 7vw, 3.5rem);
+  color: transparent;
+  transition: .25s ease;
+}
+
+.memory-card.open, .memory-card.done {
+  color: #fff;
+  background: rgba(255,255,255,.1);
+  transform: rotateY(180deg);
+  box-shadow: 0 0 26px rgba(32,231,255,.16);
+}
+
+.clicker {
+  text-align: center;
+}
+
+.big-click {
+  width: min(290px, 70vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #03040b;
+  font-size: clamp(1.8rem, 7vw, 3.6rem);
+  font-weight: 950;
+  background: radial-gradient(circle at 34% 22%, #fff, var(--cyan) 22%, var(--blue) 56%, var(--pink));
+  box-shadow: 0 0 60px rgba(32,231,255,.28), inset 0 -24px 40px rgba(0,0,0,.22);
+  transition: transform .08s ease;
+}
+
+.big-click:active { transform: scale(.96); }
+
+.aim-area, .dodge-area, .reaction-area {
+  width: min(760px, 96%);
+  height: 430px;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.12);
+  background:
+    radial-gradient(circle at center, rgba(32,231,255,.08), transparent 18rem),
+    rgba(4,7,16,.9);
+  position: relative;
+  overflow: hidden;
+}
+
+.target {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 14%, var(--yellow) 15% 35%, var(--pink) 36% 60%, transparent 61%);
+  filter: drop-shadow(0 0 18px var(--pink));
+}
+
+.player {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--cyan);
+  box-shadow: 0 0 20px var(--cyan);
+}
+
+.enemy {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 18px var(--red);
+}
+
+.reaction-box {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: rgba(255,87,119,.16);
+  transition: background .2s ease;
+}
+
+.reaction-box.ready {
+  background: rgba(105,255,186,.22);
+}
+
+.reaction-box strong {
+  display: block;
+  font-size: clamp(2rem, 8vw, 5rem);
+}
+
+.word-game {
+  width: min(680px, 96%);
+  text-align: center;
+}
+
+.word-prompt {
+  margin: 0 0 18px;
+  font-size: clamp(2rem, 8vw, 5rem);
+  font-weight: 950;
+  color: var(--cyan);
+  text-shadow: 0 0 28px rgba(32,231,255,.35);
+}
+
+.word-input {
+  width: min(460px, 100%);
+  height: 54px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.07);
+  color: #fff;
+  outline: none;
+  padding: 0 18px;
+  text-align: center;
+}
+
+.word-input:focus {
+  border-color: rgba(32,231,255,.5);
+  box-shadow: 0 0 28px rgba(32,231,255,.14);
+}
+
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 80;
+  max-width: min(380px, calc(100% - 36px));
+  padding: 13px 15px;
+  border-radius: 18px;
+  border: 1px solid rgba(32,231,255,.28);
+  background: rgba(7,10,22,.82);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 80px rgba(0,0,0,.35), 0 0 28px rgba(32,231,255,.16);
+  transform: translateY(120px);
+  opacity: 0;
+  transition: .3s ease;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.footer {
+  padding: 36px 0 48px;
+  color: var(--muted);
+  text-align: center;
+}
+
+@keyframes bootOut {
+  to { opacity: 0; visibility: hidden; transform: scale(1.03); }
+}
+
+@keyframes fillBar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes textRun {
+  to { background-position: 220% 0; }
+}
+
+@keyframes floatUp {
+  from { transform: translate3d(0,0,0); opacity: 0; }
+  12% { opacity: .7; }
+  to { transform: translate3d(var(--dx), -120vh, 0); opacity: 0; }
+}
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .hero, .game-layout { grid-template-columns: 1fr; }
+  .hero-copy { text-align: center; }
+  .hero p { margin-left: auto; margin-right: auto; }
+  .hero-actions { justify-content: center; }
+}
+
+@media (max-width: 720px) {
+  .shell { width: min(100% - 20px, 1450px); }
+  .topbar { top: 8px; border-radius: 20px; }
+  .nav button:not(.primary) { display: none; }
+  .hero { padding-top: 36px; }
+  .score-strip { grid-template-columns: 1fr; }
+  .section-head { display: block; }
+  .game-stage { padding: 10px; }
+  .stage-head { display: block; }
+  .stage-actions { justify-content: flex-start; margin-top: 12px; }
+  .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .aim-area, .dodge-area, .reaction-area { height: 360px; }
+}
+
+/* =========================
+   Retro Pocket Console Theme
+   Completely different from the neon version
+   ========================= */
+:root {
+  --bg: #f6eecf;
+  --panel: #fff8dc;
+  --panel2: #ffffff;
+  --line: #1d2638;
+  --text: #1d2638;
+  --muted: #5e6678;
+  --cyan: #38bdf8;
+  --blue: #4f6df5;
+  --pink: #f26d6d;
+  --green: #2fbf71;
+  --yellow: #f6c744;
+  --red: #e74f4f;
+  --radius: 18px;
+}
+
+html {
+  background: #f6eecf;
+}
+
+body {
+  color: var(--text);
+  background:
+    radial-gradient(circle at 16px 16px, rgba(29,38,56,.08) 2px, transparent 3px) 0 0 / 28px 28px,
+    linear-gradient(135deg, #fff3c4 0%, #f7d9b9 42%, #cdebd6 100%);
+}
+
+body::before {
+  background:
+    linear-gradient(90deg, rgba(29,38,56,.08) 2px, transparent 2px) 0 0 / 42px 42px,
+    linear-gradient(rgba(29,38,56,.08) 2px, transparent 2px) 0 0 / 42px 42px;
+  mask-image: none;
+  opacity: .55;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.48), transparent 18rem),
+    radial-gradient(circle at 80% 10%, rgba(255,255,255,.34), transparent 20rem);
+  z-index: -1;
+}
+
+.loader {
+  background:
+    radial-gradient(circle at 30% 25%, #fff 0 0.7rem, transparent .75rem) 0 0 / 34px 34px,
+    #f6eecf;
+}
+
+.loader-box,
+.topbar,
+.score-card,
+.glass,
+.arcade-screen,
+.game-panel,
+.toast {
+  border: 3px solid #1d2638;
+  background: #fff8dc;
+  backdrop-filter: none;
+  box-shadow: 8px 8px 0 #1d2638;
+}
+
+.loader-box {
+  transform: rotate(-1deg);
+}
+
+.loader-logo,
+h1 {
+  color: #1d2638;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  filter: none;
+  text-shadow: 3px 3px 0 #f26d6d, 6px 6px 0 #f6c744;
+  animation: none;
+}
+
+.loader small,
+.hero p,
+.section-head p,
+.game-tab small,
+.hud-item,
+.score-card span,
+.footer {
+  color: var(--muted);
+}
+
+.loadbar {
+  height: 15px;
+  border: 3px solid #1d2638;
+  background: #fff;
+}
+
+.loadbar span {
+  background: repeating-linear-gradient(45deg, #2fbf71 0 12px, #f6c744 12px 24px);
+}
+
+.particle {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--c);
+  box-shadow: none;
+  transform: rotate(45deg);
+  opacity: .45;
+}
+
+.topbar {
+  background: #fff8dc;
+  border-radius: 20px;
+}
+
+.brand {
+  letter-spacing: .02em;
+}
+
+.mark {
+  border: 3px solid #1d2638;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, transparent 42%, #1d2638 43% 57%, transparent 58%),
+    linear-gradient(#f26d6d 0 50%, #38bdf8 50%);
+  box-shadow: 4px 4px 0 #1d2638;
+}
+
+.mark::after {
+  inset: 10px;
+  border-radius: 50%;
+  background: #fff8dc;
+  border: 2px solid #1d2638;
+}
+
+.nav button,
+.ghost,
+.primary {
+  border: 3px solid #1d2638;
+  border-radius: 14px;
+  color: #1d2638;
+  font-weight: 900;
+  background: #fff;
+  box-shadow: 4px 4px 0 #1d2638;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.primary {
+  background: #f26d6d;
+}
+
+.nav button:hover,
+.ghost:hover,
+.primary:hover {
+  color: #1d2638;
+  border-color: #1d2638;
+  box-shadow: 2px 2px 0 #1d2638;
+  transform: translate(2px, 2px);
+  filter: none;
+}
+
+.eyebrow {
+  border: 3px solid #1d2638;
+  background: #2fbf71;
+  color: #1d2638;
+  font-weight: 950;
+  box-shadow: 4px 4px 0 #1d2638;
+}
+
+.eyebrow::before {
+  background: #fff;
+  box-shadow: none;
+  border: 2px solid #1d2638;
+}
+
+.hero {
+  min-height: 58vh;
+}
+
+.score-strip {
+  transform: rotate(-.4deg);
+}
+
+.score-card {
+  background: #fff;
+}
+
+.score-card:nth-child(2) {
+  background: #d6f6e5;
+}
+
+.score-card:nth-child(3) {
+  background: #ffe0dd;
+}
+
+.arcade-screen {
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.45), transparent 45%),
+    #9fd8ff;
+  border-radius: 40px;
+  min-height: 430px;
+}
+
+.arcade-screen::before {
+  background:
+    radial-gradient(circle at 18% 20%, #fff 0 11px, transparent 12px),
+    radial-gradient(circle at 82% 76%, #f26d6d 0 24px, transparent 25px),
+    linear-gradient(90deg, transparent 0 44%, rgba(29,38,56,.1) 44% 56%, transparent 56%);
+}
+
+.neon-ring {
+  border: 6px solid #1d2638;
+  background:
+    conic-gradient(#f26d6d 0 25%, #f6c744 25% 50%, #2fbf71 50% 75%, #38bdf8 75%);
+  filter: none;
+  box-shadow: 8px 8px 0 #1d2638;
+}
+
+.play-chip {
+  color: #1d2638;
+  border: 4px solid #1d2638;
+  background: #fff8dc;
+  box-shadow: 6px 6px 0 #1d2638;
+  backdrop-filter: none;
+}
+
+.section-head h2 {
+  text-shadow: 3px 3px 0 #f6c744;
+}
+
+.game-list,
+.game-stage {
+  background: #fff8dc;
+}
+
+.game-tab {
+  border: 3px solid #1d2638;
+  border-radius: 18px;
+  background: #fff;
+  color: #1d2638;
+  box-shadow: 4px 4px 0 #1d2638;
+}
+
+.game-tab:nth-child(3n+1) { background: #dff5ff; }
+.game-tab:nth-child(3n+2) { background: #ffe0dd; }
+.game-tab:nth-child(3n+3) { background: #e0f7e9; }
+
+.game-tab:hover,
+.game-tab.active {
+  border-color: #1d2638;
+  box-shadow: 2px 2px 0 #1d2638;
+  transform: translate(2px, 2px);
+}
+
+.game-icon,
+.channel-icon {
+  border: 3px solid #1d2638;
+  color: #1d2638;
+  box-shadow: 3px 3px 0 #1d2638;
+}
+
+.badge {
+  border: 2px solid #1d2638;
+  background: #f6c744;
+  color: #1d2638;
+  font-weight: 900;
+}
+
+.game-stage {
+  border-radius: 28px;
+}
+
+.stage-head h3 {
+  color: #1d2638;
+  text-shadow: 2px 2px 0 #38bdf8;
+}
+
+.game-panel {
+  background:
+    radial-gradient(circle at 20px 20px, rgba(29,38,56,.07) 3px, transparent 4px) 0 0 / 30px 30px,
+    #fff;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 8px #e7f4ff, 8px 8px 0 #1d2638;
+}
+
+.hud {
+  border-bottom: 3px solid #1d2638;
+  background: #dff5ff;
+}
+
+.hud-item {
+  border: 2px solid #1d2638;
+  background: #fff8dc;
+  color: #5e6678;
+}
+
+.hud-item strong {
+  color: #1d2638;
+}
+
+canvas.game-canvas,
+.aim-area,
+.dodge-area,
+.reaction-area {
+  border: 4px solid #1d2638;
+  background:
+    linear-gradient(90deg, rgba(29,38,56,.06) 2px, transparent 2px) 0 0 / 26px 26px,
+    linear-gradient(rgba(29,38,56,.06) 2px, transparent 2px) 0 0 / 26px 26px,
+    #eef9ff;
+  box-shadow: 6px 6px 0 #1d2638;
+}
+
+.ttt-cell,
+.memory-card {
+  border: 4px solid #1d2638;
+  background: #fff8dc;
+  color: #1d2638;
+  box-shadow: 5px 5px 0 #1d2638;
+}
+
+.ttt-cell:hover,
+.memory-card:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 #1d2638;
+}
+
+.memory-card {
+  color: transparent;
+}
+
+.memory-card.open,
+.memory-card.done {
+  color: #1d2638;
+  background: #f6c744;
+  transform: none;
+}
+
+.big-click {
+  border: 6px solid #1d2638;
+  background: #f26d6d;
+  color: #1d2638;
+  box-shadow: 10px 10px 0 #1d2638;
+}
+
+.big-click:active {
+  transform: translate(5px, 5px);
+  box-shadow: 5px 5px 0 #1d2638;
+}
+
+.target {
+  border: 3px solid #1d2638;
+  background: radial-gradient(circle, #fff 0 16%, #f6c744 17% 38%, #f26d6d 39% 64%, transparent 65%);
+  filter: none;
+}
+
+.player {
+  border: 3px solid #1d2638;
+  background: #38bdf8;
+  box-shadow: 4px 4px 0 #1d2638;
+}
+
+.enemy {
+  border: 3px solid #1d2638;
+  background: #e74f4f;
+  box-shadow: 3px 3px 0 #1d2638;
+}
+
+.reaction-box {
+  background: #ffe0dd;
+  color: #1d2638;
+}
+
+.reaction-box.ready {
+  background: #d6f6e5;
+}
+
+.word-prompt {
+  color: #1d2638;
+  text-shadow: 3px 3px 0 #38bdf8;
+}
+
+.word-input {
+  border: 4px solid #1d2638;
+  background: #fff8dc;
+  color: #1d2638;
+  box-shadow: 5px 5px 0 #1d2638;
+}
+
+.word-input:focus {
+  border-color: #1d2638;
+  box-shadow: 3px 3px 0 #1d2638;
+}
+
+.tap-grid {
+  width: min(560px, 96%);
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), 1fr);
+  gap: 10px;
+}
+
+.tap-tile {
+  min-height: 72px;
+  border: 4px solid #1d2638;
+  border-radius: 18px;
+  background: #fff8dc;
+  color: #1d2638;
+  font-size: clamp(1.1rem, 4vw, 2rem);
+  font-weight: 950;
+  box-shadow: 5px 5px 0 #1d2638;
+}
+
+.tap-tile:active,
+.tap-tile.active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 #1d2638;
+  background: #f6c744;
+}
+
+.tap-tile.good {
+  background: #d6f6e5;
+}
+
+.tap-tile.bad {
+  background: #ffe0dd;
+}
+
+.quiz-card {
+  width: min(620px, 96%);
+  text-align: center;
+}
+
+.quiz-prompt {
+  margin: 0 0 18px;
+  font-size: clamp(2rem, 8vw, 4.6rem);
+  font-weight: 950;
+  color: #1d2638;
+  text-shadow: 3px 3px 0 #38bdf8;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.choice-btn {
+  min-height: 68px;
+  border: 4px solid #1d2638;
+  border-radius: 18px;
+  background: #fff8dc;
+  color: #1d2638;
+  font-weight: 950;
+  box-shadow: 5px 5px 0 #1d2638;
+}
+
+.choice-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 #1d2638;
+}
+
+.choice-btn.correct {
+  background: #d6f6e5 !important;
+}
+
+.choice-btn.wrong {
+  background: #ffe0dd !important;
+}
+
+.mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.mode-btn {
+  min-height: 46px;
+  padding: 9px 13px;
+  border: 4px solid #1d2638;
+  border-radius: 16px;
+  background: #fff8dc;
+  color: #1d2638;
+  font-weight: 950;
+  box-shadow: 4px 4px 0 #1d2638;
+}
+
+.mode-btn.active {
+  background: #f6c744;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #1d2638;
+}
+
+.mini-note {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.touch-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.touch-pad {
+  display: none;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(3, 54px);
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.touch-btn {
+  min-width: 64px;
+  min-height: 54px;
+  border: 4px solid #1d2638;
+  border-radius: 16px;
+  background: #fff8dc;
+  color: #1d2638;
+  font-size: 1.45rem;
+  font-weight: 950;
+  box-shadow: 4px 4px 0 #1d2638;
+  touch-action: none;
+}
+
+.touch-btn:active,
+.touch-btn.held {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #1d2638;
+  background: #f6c744;
+}
+
+.touch-btn.up { grid-column: 2; grid-row: 1; }
+.touch-btn.left { grid-column: 1; grid-row: 2; }
+.touch-btn.right { grid-column: 3; grid-row: 2; }
+.touch-btn.down { grid-column: 2; grid-row: 3; }
+
+.toast {
+  color: #1d2638;
+  background: #fff8dc;
+}
+
+@media (max-width: 720px) {
+  .loader-box,
+  .topbar,
+  .score-card,
+  .glass,
+  .arcade-screen,
+  .game-panel,
+  .toast {
+    box-shadow: 5px 5px 0 #1d2638;
+  }
+
+  .touch-pad {
+    display: grid;
+  }
+
+  canvas.game-canvas {
+    width: min(100%, 420px);
+  }
+
+  .canvas-wrap,
+  .center-game {
+    min-height: 0;
+  }
+}
+
+/* Hero fit fixes */
+.hero {
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: 34px;
+}
+
+.hero-copy,
+.arcade-screen {
+  min-width: 0;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+}
+
+h1 {
+  max-width: 100%;
+  font-size: clamp(3.1rem, 5.7vw, 6.45rem);
+  line-height: .92;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  h1 {
+    white-space: normal;
+    font-size: clamp(3.2rem, 13vw, 7.2rem);
+  }
+}
+
+@media (max-width: 520px) {
+  .loader-box {
+    width: calc(100vw - 28px);
+    padding: 16px;
+    transform: none;
+  }
+
+  .loader-logo {
+    font-size: clamp(1.82rem, 11.4vw, 3rem);
+    letter-spacing: 0;
+    text-shadow: 2px 2px 0 #f26d6d, 4px 4px 0 #f6c744;
+  }
+
+  h1 {
+    font-size: clamp(2.65rem, 15vw, 4.6rem);
+    text-shadow: 2px 2px 0 #f26d6d, 4px 4px 0 #f6c744;
+  }
+
+  .choice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tap-grid {
+    gap: 7px;
+  }
+
+  .tap-tile {
+    min-height: 58px;
+    box-shadow: 3px 3px 0 #1d2638;
+  }
+}
+
+/* Calmer gameplay theme */
+.particles {
+  display: none;
+}
+
+.loader-box,
+.topbar,
+.mark,
+.primary,
+.game-icon,
+.channel-icon,
+.play-chip,
+canvas.game-canvas,
+.player,
+.enemy,
+.target,
+.big-click,
+.toast {
+  filter: none;
+  backdrop-filter: none;
+}
+
+.arcade-screen,
+.game-panel,
+canvas.game-canvas,
+.target,
+.player,
+.enemy,
+.game-tab:hover,
+.game-tab.active {
+  box-shadow: 4px 4px 0 #1d2638;
+}
+
+.neon-ring,
+.target {
+  filter: none;
+}
+
+.game-tab:hover,
+.game-tab.active {
+  transform: translate(1px, 1px);
+}
+
+.word-prompt,
+h1,
+.loader-logo,
+.stage-head h3,
+.section-head h2,
+.quiz-prompt {
+  text-shadow: 2px 2px 0 #f6c744;
+}
+
+.arcade-screen {
+  background: #bfe4ff;
+}
+
+.game-panel {
+  background: #fffdf0;
+}
+
+.loader-box,
+.topbar,
+.score-card,
+.glass,
+.arcade-screen,
+.play-chip,
+.game-panel,
+.toast {
+  box-shadow: 5px 5px 0 #1d2638;
+}
+
+.big-click,
+.ttt-cell,
+.memory-card,
+.tap-tile,
+.choice-btn,
+.word-input {
+  box-shadow: 4px 4px 0 #1d2638;
+}
+
+.loader small,
+.hero p,
+.section-head p,
+.game-tab small,
+.mini-note {
+  color: #5e6678;
+}
+</style>
+</head>
+<body>
+<div class="loader" aria-hidden="true">
+  <div class="loader-box">
+    <div class="loader-logo">PocketPlay</div>
+    <small>Retro multi game console</small>
+    <div class="loadbar"><span></span></div>
+  </div>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<header class="topbar shell">
+  <div class="brand"><span class="mark"></span><span>PocketPlay</span></div>
+  <nav class="nav" aria-label="Site controls">
+    <button data-scroll="games">Oyunlar</button>
+    <button id="soundBtn">Sound FX: On</button>
+    <button class="primary" id="randomGameBtn">Rastgele Oyun</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero shell">
+    <div class="hero-copy">
+      <span class="eyebrow">Tek dosyada oyun konsolu</span>
+      <h1>PocketPlay</h1>
+      <p>Pastel retro konsol tasarımlı, içinde 16 oynanabilir mini oyun olan tek dosyalık oyun sitesi. Hepsi telefonda dokunarak, bilgisayarda mouse veya klavye ile oynanabilir.</p>
+      <div class="hero-actions">
+        <button class="primary" data-scroll="games">Oyunlara Gir</button>
+        <button class="ghost" id="resetScoresBtn">Skorları Sıfırla</button>
+      </div>
+      <div class="score-strip">
+        <div class="score-card"><strong id="totalGames">16</strong><span>Oyun modu</span></div>
+        <div class="score-card"><strong id="bestGame">Snake</strong><span>En iyi skor</span></div>
+        <div class="score-card"><strong id="totalScore">0</strong><span>Toplam skor</span></div>
+      </div>
+    </div>
+    <div class="arcade-screen">
+      <div class="cabinet-art">
+        <div class="neon-ring"></div>
+        <div class="play-chip">PRESS<br>PLAY</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="games shell" id="games">
+    <div class="section-head">
+      <h2>Oyun Odası</h2>
+    </div>
+
+    <div class="game-layout">
+      <aside class="game-list glass" id="gameList"></aside>
+      <section class="game-stage glass" id="playStage">
+        <div class="stage-head">
+          <div>
+            <h3 id="gameTitle">Snake Grid</h3>
+            <p id="gameDesc">Yön tuşları veya WASD ile ilerle, yemi topla.</p>
+          </div>
+          <div class="stage-actions">
+            <button class="ghost" id="pauseBtn">Duraklat</button>
+            <button class="primary" id="startBtn">Başlat</button>
+          </div>
+        </div>
+        <div class="game-panel">
+          <div class="hud">
+            <div class="hud-item">Skor: <strong id="score">0</strong></div>
+            <div class="hud-item">En iyi: <strong id="best">0</strong></div>
+            <div class="hud-item">Durum: <strong id="status">Hazır</strong></div>
+            <div class="hud-item">Kontrol: <strong id="controls">WASD / Oklar</strong></div>
+          </div>
+          <div class="center-game" id="gameRoot"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">Hazır.</div>
+<footer class="footer shell">PocketPlay - tek dosyalık çok oyunlu retro konsol sitesi.</footer>
+
+<script>
+/* =========================
+   Shared State
+   ========================= */
+const games = [
+  { id: "snake", title: "Snake Grid", short: "Snake", desc: "Yön tuşları, WASD veya dokunmatik pad ile ilerle, yemi topla.", controls: "WASD / Oklar / Dokunmatik", icon: "S", accent: "#20e7ff" },
+  { id: "tictac", title: "XOX Duel", short: "XOX", desc: "Bilgisayara karşı klasik XOX. Üçlü çizgiyi yakala.", controls: "Tıkla", icon: "X", accent: "#ff46d7" },
+  { id: "memory", title: "Memory Flip", short: "Hafıza", desc: "Kart çiftlerini bul. Az hamleyle bitir, yüksek skor al.", controls: "Tıkla", icon: "M", accent: "#69ffba" },
+  { id: "clicker", title: "Calm Clicker", short: "Clicker", desc: "20 saniyede rahat tempoyla mümkün olduğunca çok bas.", controls: "Tıkla", icon: "C", accent: "#ffd166" },
+  { id: "aim", title: "Aim Trainer", short: "Aim", desc: "40 saniyede hedefleri vur. Hedef her vuruşta yer değiştirir.", controls: "Tıkla", icon: "A", accent: "#ff5777" },
+  { id: "dodge", title: "Dodge Arena", short: "Dodge", desc: "Kareyi klavye veya dokunmatik pad ile kaçır, kırmızı toplara yakalanma.", controls: "WASD / Oklar / Dokunmatik", icon: "D", accent: "#5277ff" },
+  { id: "reaction", title: "Reaction Test", short: "Refleks", desc: "Yeşile dönünce tıkla. Erken tıklarsan tur bozulur.", controls: "Tıkla", icon: "R", accent: "#69ffba" },
+  { id: "typing", title: "Speed Type", short: "Yazma", desc: "Ekrandaki kelimeyi yaz. 60 saniyede seri yap.", controls: "Klavye / Telefon klavyesi", icon: "T", accent: "#20e7ff" },
+  { id: "simon", title: "Simon Stack", short: "Simon", desc: "Renk sırasını ezberle, aynı sırayla butonlara bas.", controls: "Tıkla / 1-4", icon: "S2", accent: "#f6c744" },
+  { id: "mole", title: "Mole Pop", short: "Mole", desc: "40 saniye içinde beliren hedeflere dokun.", controls: "Tıkla", icon: "MO", accent: "#2fbf71" },
+  { id: "numbers", title: "Number Rush", short: "Sayı", desc: "1'den 25'e kadar sayıları sırayla bul ve bas.", controls: "Tıkla", icon: "12", accent: "#38bdf8" },
+  { id: "color", title: "Color Match", short: "Renk", desc: "Yazılan rengi seçenekler arasından seç.", controls: "Tıkla / 1-4", icon: "CM", accent: "#f26d6d" },
+  { id: "math", title: "Math Dash", short: "Mat", desc: "Hızlı işlem çöz, doğru seçeneğe bas.", controls: "Tıkla / 1-4", icon: "+", accent: "#4f6df5" },
+  { id: "flappy", title: "Flappy Pixel", short: "Flappy", desc: "Zıpla, boruların arasından geç ve düşme.", controls: "Tıkla / Space", icon: "FP", accent: "#f6c744" },
+  { id: "pong", title: "Paddle Pong", short: "Pong", desc: "Paddle'ı hareket ettir, topu kaçırma.", controls: "Sürükle / Oklar", icon: "P", accent: "#38bdf8" },
+  { id: "mines", title: "Safe Tiles", short: "Karo", desc: "Bombalara basmadan güvenli karoları aç.", controls: "Tıkla", icon: "ST", accent: "#ff5777" }
+];
+
+const els = {
+  list: document.getElementById("gameList"),
+  root: document.getElementById("gameRoot"),
+  title: document.getElementById("gameTitle"),
+  desc: document.getElementById("gameDesc"),
+  controls: document.getElementById("controls"),
+  score: document.getElementById("score"),
+  best: document.getElementById("best"),
+  status: document.getElementById("status"),
+  start: document.getElementById("startBtn"),
+  pause: document.getElementById("pauseBtn"),
+  panel: document.querySelector(".game-panel"),
+  toast: document.getElementById("toast"),
+  totalScore: document.getElementById("totalScore"),
+  bestGame: document.getElementById("bestGame")
+};
+
+let active = "snake";
+let score = 0;
+let running = false;
+let paused = false;
+let cleanup = () => {};
+let timer = null;
+let raf = null;
+let soundOn = true;
+let highs = JSON.parse(localStorage.getItem("neonArcadeScores") || "{}");
+
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    const radius = Math.min(typeof r === "number" ? r : 0, w / 2, h / 2);
+    this.moveTo(x + radius, y);
+    this.lineTo(x + w - radius, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + radius);
+    this.lineTo(x + w, y + h - radius);
+    this.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    this.lineTo(x + radius, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - radius);
+    this.lineTo(x, y + radius);
+    this.quadraticCurveTo(x, y, x + radius, y);
+    return this;
+  };
+}
+
+/* =========================
+   Helpers
+   ========================= */
+function saveScores() {
+  localStorage.setItem("neonArcadeScores", JSON.stringify(highs));
+  renderScoreSummary();
+}
+
+function setScore(value) {
+  score = Math.max(0, Math.floor(value));
+  els.score.textContent = score;
+  if (score > (highs[active] || 0)) {
+    highs[active] = score;
+    saveScores();
+  }
+  els.best.textContent = highs[active] || 0;
+}
+
+function addScore(value) {
+  setScore(score + value);
+}
+
+function setStatus(text) {
+  els.status.textContent = text;
+}
+
+function showToast(text) {
+  els.toast.textContent = text;
+  els.toast.classList.add("show");
+  window.clearTimeout(showToast.t);
+  showToast.t = window.setTimeout(() => els.toast.classList.remove("show"), 2300);
+}
+
+function beep(freq = 440, duration = 0.06, type = "sine") {
+  if (!soundOn) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  const ctx = beep.ctx || (beep.ctx = new AudioCtx());
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(.04, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + duration);
+}
+
+function clearGame() {
+  running = false;
+  paused = false;
+  cleanup();
+  cleanup = () => {};
+  window.clearInterval(timer);
+  window.clearTimeout(timer);
+  window.cancelAnimationFrame(raf);
+  timer = null;
+  raf = null;
+  els.root.innerHTML = "";
+}
+
+function createTouchPad(onDirection, holdMode = false) {
+  const pad = document.createElement("div");
+  pad.className = "touch-pad";
+  pad.setAttribute("aria-label", "Dokunmatik yön tuşları");
+  const buttons = [
+    ["up", "↑", { x: 0, y: -1 }],
+    ["left", "←", { x: -1, y: 0 }],
+    ["right", "→", { x: 1, y: 0 }],
+    ["down", "↓", { x: 0, y: 1 }]
+  ];
+  buttons.forEach(([name, label, dir]) => {
+    const btn = document.createElement("button");
+    btn.className = "touch-btn " + name;
+    btn.type = "button";
+    btn.textContent = label;
+    const start = event => {
+      event.preventDefault();
+      btn.classList.add("held");
+      onDirection(dir, true);
+    };
+    const end = event => {
+      event.preventDefault();
+      btn.classList.remove("held");
+      if (holdMode) onDirection(dir, false);
+    };
+    btn.addEventListener("pointerdown", start);
+    btn.addEventListener("pointerup", end);
+    btn.addEventListener("pointercancel", end);
+    btn.addEventListener("pointerleave", event => {
+      if (holdMode && btn.classList.contains("held")) end(event);
+    });
+    pad.appendChild(btn);
+  });
+  return pad;
+}
+
+function selectGame(id) {
+  clearGame();
+  active = id;
+  const game = games.find(g => g.id === id);
+  document.querySelectorAll(".game-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.id === id));
+  els.title.textContent = game.title;
+  els.desc.textContent = game.desc;
+  els.controls.textContent = game.controls;
+  els.best.textContent = highs[id] || 0;
+  els.start.textContent = "Başlat";
+  els.pause.textContent = "Duraklat";
+  setScore(0);
+  setStatus("Hazır");
+  renderPlaceholder(game);
+}
+
+function renderPlaceholder(game) {
+  els.root.innerHTML = `
+    <div style="text-align:center;max-width:520px">
+      <div class="game-icon" style="--accent:${game.accent};margin:0 auto 16px;width:84px;height:84px;border-radius:26px;font-size:2rem">${game.icon}</div>
+      <h3 style="margin:0 0 8px;font-size:2rem">${game.title}</h3>
+      <p style="margin:0;color:var(--muted);line-height:1.6">${game.desc}</p>
+      <p style="margin:18px 0 0;color:var(--cyan)">Başlat butonuna bas.</p>
+    </div>
+  `;
+}
+
+function endGame(message) {
+  running = false;
+  paused = false;
+  setStatus(message);
+  els.start.textContent = "Tekrar Başlat";
+  showToast(message + " Skor: " + score);
+}
+
+function renderScoreSummary() {
+  const total = Object.values(highs).reduce((sum, value) => sum + Number(value || 0), 0);
+  els.totalScore.textContent = total;
+  const bestEntry = games
+    .map(g => ({ name: g.short, score: highs[g.id] || 0 }))
+    .sort((a, b) => b.score - a.score)[0];
+  els.bestGame.textContent = bestEntry && bestEntry.score ? bestEntry.name : "Henüz yok";
+}
+
+/* =========================
+   Shell Render
+   ========================= */
+function createParticles() {
+  const box = document.getElementById("particles");
+  const colors = ["#20e7ff", "#5277ff", "#ff46d7", "#69ffba"];
+  for (let i = 0; i < 72; i++) {
+    const p = document.createElement("span");
+    p.className = "particle";
+    p.style.setProperty("--x", Math.random() * 100 + "%");
+    p.style.setProperty("--y", Math.random() * 120 + 20 + "%");
+    p.style.setProperty("--dx", (Math.random() * 190 - 95) + "px");
+    p.style.setProperty("--d", (8 + Math.random() * 16) + "s");
+    p.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]);
+    p.style.animationDelay = (-Math.random() * 14) + "s";
+    box.appendChild(p);
+  }
+}
+
+function renderGameList() {
+  els.list.innerHTML = games.map(g => `
+    <button class="game-tab ${g.id === active ? "active" : ""}" data-id="${g.id}">
+      <span class="game-icon" style="--accent:${g.accent}">${g.icon}</span>
+      <span><b>${g.title}</b><small>${g.desc}</small></span>
+      <span class="badge">${highs[g.id] || 0}</span>
+    </button>
+  `).join("");
+  document.querySelectorAll(".game-tab").forEach(btn => btn.addEventListener("click", () => {
+    selectGame(btn.dataset.id);
+    document.getElementById("playStage").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+}
+
+/* =========================
+   Game: Snake
+   ========================= */
+function startSnake() {
+  clearGame();
+  running = true;
+  setStatus("Oynanıyor");
+  setScore(0);
+  const canvas = document.createElement("canvas");
+  canvas.width = 520;
+  canvas.height = 520;
+  canvas.className = "game-canvas";
+  els.root.className = "canvas-wrap touch-stack";
+  els.root.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const size = 20;
+  let snake = [{ x: 8, y: 8 }];
+  let dir = { x: 1, y: 0 };
+  let next = { x: 1, y: 0 };
+  let food = { x: 15, y: 12 };
+
+  function setSnakeDirection(nextDir) {
+    if (nextDir.y === -1 && dir.y !== 1) next = nextDir;
+    if (nextDir.y === 1 && dir.y !== -1) next = nextDir;
+    if (nextDir.x === -1 && dir.x !== 1) next = nextDir;
+    if (nextDir.x === 1 && dir.x !== -1) next = nextDir;
+  }
+
+  function key(e) {
+    const k = e.key.toLowerCase();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) e.preventDefault();
+    if (k === "arrowup" || k === "w") setSnakeDirection({ x: 0, y: -1 });
+    if (k === "arrowdown" || k === "s") setSnakeDirection({ x: 0, y: 1 });
+    if (k === "arrowleft" || k === "a") setSnakeDirection({ x: -1, y: 0 });
+    if (k === "arrowright" || k === "d") setSnakeDirection({ x: 1, y: 0 });
+  }
+  window.addEventListener("keydown", key);
+  cleanup = () => window.removeEventListener("keydown", key);
+  els.root.appendChild(createTouchPad(dirValue => setSnakeDirection(dirValue)));
+
+  function spawnFood() {
+    food = { x: Math.floor(Math.random() * 26), y: Math.floor(Math.random() * 26) };
+    if (snake.some(p => p.x === food.x && p.y === food.y)) spawnFood();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, 520, 520);
+    ctx.fillStyle = "#070a16";
+    ctx.fillRect(0, 0, 520, 520);
+    ctx.strokeStyle = "rgba(255,255,255,.045)";
+    for (let i = 0; i <= 26; i++) {
+      ctx.beginPath(); ctx.moveTo(i * size, 0); ctx.lineTo(i * size, 520); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * size); ctx.lineTo(520, i * size); ctx.stroke();
+    }
+    ctx.fillStyle = "#ff46d7";
+    ctx.shadowColor = "#ff46d7";
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.roundRect(food.x * size + 3, food.y * size + 3, 14, 14, 5);
+    ctx.fill();
+    ctx.fillStyle = "#20e7ff";
+    ctx.shadowColor = "#20e7ff";
+    snake.forEach((p, i) => {
+      ctx.shadowBlur = i === 0 ? 22 : 10;
+      ctx.beginPath();
+      ctx.roundRect(p.x * size + 2, p.y * size + 2, 16, 16, 5);
+      ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+  }
+
+  timer = window.setInterval(() => {
+    if (!running || paused) return;
+    dir = next;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    if (head.x < 0 || head.y < 0 || head.x >= 26 || head.y >= 26 || snake.some(p => p.x === head.x && p.y === head.y)) {
+      endGame("Snake bitti");
+      return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      addScore(10);
+      beep(620, .06, "square");
+      spawnFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+  }, 155);
+  draw();
+}
+
+/* =========================
+   Game: Tic Tac Toe
+   ========================= */
+function startTicTac() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("Mod seç");
+  els.root.className = "center-game";
+  const board = Array(9).fill("");
+  const winSets = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let mode = "cpu";
+  let turn = "X";
+  const shell = document.createElement("div");
+  shell.style.width = "min(460px, 96vw)";
+  shell.innerHTML = `
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="cpu">Bilgisayara Karşı</button>
+      <button class="mode-btn" data-mode="pvp">2 Kişi</button>
+    </div>
+  `;
+  const wrap = document.createElement("div");
+  wrap.className = "ttt-board";
+  shell.appendChild(wrap);
+  els.root.appendChild(shell);
+
+  shell.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      mode = btn.dataset.mode;
+      shell.querySelectorAll(".mode-btn").forEach(item => item.classList.toggle("active", item === btn));
+      board.fill("");
+      turn = "X";
+      setScore(0);
+      running = true;
+      setStatus(mode === "cpu" ? "Sıra sende" : "X sırası");
+      render();
+    });
+  });
+
+  function winner() {
+    for (const set of winSets) {
+      const [a,b,c] = set;
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+    }
+    return board.every(Boolean) ? "draw" : "";
+  }
+
+  function render() {
+    wrap.innerHTML = "";
+    board.forEach((value, index) => {
+      const btn = document.createElement("button");
+      btn.className = "ttt-cell";
+      btn.textContent = value;
+      btn.addEventListener("click", () => move(index));
+      wrap.appendChild(btn);
+    });
+  }
+
+  function move(index) {
+    if (!running || board[index]) return;
+    board[index] = turn;
+    beep(520, .05);
+    let w = winner();
+    if (w) return finish(w);
+    if (mode === "pvp") {
+      turn = turn === "X" ? "O" : "X";
+      setStatus(turn + " sırası");
+      render();
+      return;
+    }
+    const empty = board.map((v, i) => v ? null : i).filter(v => v !== null);
+    const pick = smartPick(empty);
+    if (pick !== undefined) board[pick] = "O";
+    w = winner();
+    if (w) return finish(w);
+    render();
+  }
+
+  function smartPick(empty) {
+    for (const i of empty) {
+      board[i] = "O";
+      if (winner() === "O") { board[i] = ""; return i; }
+      board[i] = "";
+    }
+    for (const i of empty) {
+      board[i] = "X";
+      if (winner() === "X") { board[i] = ""; return i; }
+      board[i] = "";
+    }
+    if (empty.includes(4)) return 4;
+    return empty[Math.floor(Math.random() * empty.length)];
+  }
+
+  function finish(w) {
+    render();
+    if (mode === "pvp" && (w === "X" || w === "O")) {
+      setScore(80);
+      endGame(w + " kazandı");
+      beep(800, .12, "triangle");
+    }
+    else if (w === "X") { setScore(100); endGame("Kazandın"); beep(800, .12, "triangle"); }
+    else if (w === "O") { endGame("Bilgisayar kazandı"); beep(180, .16, "sawtooth"); }
+    else { setScore(40); endGame("Berabere"); }
+  }
+  setStatus("Sıra sende");
+  render();
+}
+
+/* =========================
+   Game: Memory
+   ========================= */
+function startMemory() {
+  clearGame();
+  running = true;
+  setScore(120);
+  setStatus("Eşleri bul");
+  els.root.className = "center-game";
+  const icons = ["◆","●","▲","★","✦","■","⬡","✚"];
+  const cards = [...icons, ...icons].sort(() => Math.random() - .5).map((v, i) => ({ id: i, v, open: false, done: false }));
+  const grid = document.createElement("div");
+  grid.className = "memory-grid";
+  els.root.appendChild(grid);
+  let open = [];
+  let lock = false;
+
+  function render() {
+    grid.innerHTML = "";
+    cards.forEach(card => {
+      const btn = document.createElement("button");
+      btn.className = "memory-card" + (card.open ? " open" : "") + (card.done ? " done" : "");
+      btn.textContent = card.v;
+      btn.addEventListener("click", () => flip(card.id));
+      grid.appendChild(btn);
+    });
+  }
+
+  function flip(id) {
+    const card = cards.find(c => c.id === id);
+    if (!running || lock || card.open || card.done) return;
+    card.open = true;
+    open.push(card);
+    addScore(-2);
+    beep(440, .05);
+    if (open.length === 2) {
+      lock = true;
+      window.setTimeout(() => {
+        if (open[0].v === open[1].v) {
+          open.forEach(c => c.done = true);
+          addScore(18);
+          beep(740, .08);
+        } else {
+          open.forEach(c => c.open = false);
+        }
+        open = [];
+        lock = false;
+        render();
+        if (cards.every(c => c.done)) endGame("Hafıza oyunu tamamlandı");
+      }, 520);
+    }
+    render();
+  }
+  render();
+}
+
+/* =========================
+   Game: Clicker
+   ========================= */
+function startClicker() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("20 saniye");
+  els.root.className = "center-game";
+  els.root.innerHTML = '<div class="clicker"><button class="big-click" id="bigClick">CLICK</button><p style="color:var(--muted)">Süre: <strong id="clickTime">20</strong>s</p></div>';
+  let left = 20;
+  document.getElementById("bigClick").addEventListener("click", () => {
+    if (!running || paused) return;
+    addScore(1);
+    beep(520 + score * 2, .025, "square");
+  });
+  timer = window.setInterval(() => {
+    if (!running || paused) return;
+    left--;
+    document.getElementById("clickTime").textContent = left;
+    if (left <= 0) {
+      window.clearInterval(timer);
+      endGame("Clicker bitti");
+    }
+  }, 1000);
+}
+
+/* =========================
+   Game: Aim Trainer
+   ========================= */
+function startAim() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("40 saniye");
+  els.root.className = "center-game";
+  const area = document.createElement("div");
+  area.className = "aim-area";
+  const target = document.createElement("button");
+  target.className = "target";
+  area.appendChild(target);
+  els.root.appendChild(area);
+  let left = 40;
+
+  function place() {
+    const rect = area.getBoundingClientRect();
+    target.style.left = Math.random() * Math.max(1, rect.width - 70) + "px";
+    target.style.top = Math.random() * Math.max(1, rect.height - 70) + "px";
+  }
+  target.addEventListener("click", () => {
+    if (!running || paused) return;
+    addScore(5);
+    beep(760, .04, "triangle");
+    place();
+  });
+  area.addEventListener("click", e => {
+    if (e.target === area && running && !paused) addScore(-1);
+  });
+  timer = window.setInterval(() => {
+    if (!running || paused) return;
+    left--;
+    setStatus(left + " saniye");
+    if (left <= 0) endGame("Aim turu bitti");
+  }, 1000);
+  window.setTimeout(place, 50);
+}
+
+/* =========================
+   Game: Dodge
+   ========================= */
+function startDodge() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("Kaç");
+  els.root.className = "center-game touch-stack";
+  const area = document.createElement("div");
+  area.className = "dodge-area";
+  const player = document.createElement("div");
+  player.className = "player";
+  area.appendChild(player);
+  const enemies = Array.from({ length: 6 }, () => {
+    const e = document.createElement("div");
+    e.className = "enemy";
+    area.appendChild(e);
+    return { el: e, x: Math.random() * 650, y: Math.random() * 350, vx: Math.random() * 2.4 - 1.2, vy: Math.random() * 2.4 - 1.2 };
+  });
+  els.root.appendChild(area);
+  const keys = {};
+  const p = { x: 40, y: 40 };
+  function down(e) {
+    const k = e.key.toLowerCase();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) e.preventDefault();
+    keys[k] = true;
+  }
+  function up(e) {
+    const k = e.key.toLowerCase();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) e.preventDefault();
+    keys[k] = false;
+  }
+  function touchMove(dir, isDown) {
+    if (dir.y === -1) keys.arrowup = isDown;
+    if (dir.y === 1) keys.arrowdown = isDown;
+    if (dir.x === -1) keys.arrowleft = isDown;
+    if (dir.x === 1) keys.arrowright = isDown;
+  }
+  window.addEventListener("keydown", down);
+  window.addEventListener("keyup", up);
+  cleanup = () => {
+    window.removeEventListener("keydown", down);
+    window.removeEventListener("keyup", up);
+  };
+  els.root.appendChild(createTouchPad(touchMove, true));
+  let lastPoint = performance.now();
+
+  function loop(now) {
+    if (!running) return;
+    const rect = area.getBoundingClientRect();
+    if (!paused) {
+      if (keys.arrowleft || keys.a) p.x -= 4;
+      if (keys.arrowright || keys.d) p.x += 4;
+      if (keys.arrowup || keys.w) p.y -= 4;
+      if (keys.arrowdown || keys.s) p.y += 4;
+      p.x = Math.max(0, Math.min(rect.width - 34, p.x));
+      p.y = Math.max(0, Math.min(rect.height - 34, p.y));
+      player.style.left = p.x + "px";
+      player.style.top = p.y + "px";
+      enemies.forEach(enemy => {
+        enemy.x += enemy.vx;
+        enemy.y += enemy.vy;
+        if (enemy.x < 0 || enemy.x > rect.width - 30) enemy.vx *= -1;
+        if (enemy.y < 0 || enemy.y > rect.height - 30) enemy.vy *= -1;
+        enemy.el.style.left = enemy.x + "px";
+        enemy.el.style.top = enemy.y + "px";
+        if (Math.abs(enemy.x - p.x) < 28 && Math.abs(enemy.y - p.y) < 28) endGame("Yakalandın");
+      });
+      if (now - lastPoint > 1000) {
+        addScore(3);
+        lastPoint = now;
+      }
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+}
+
+/* =========================
+   Game: Reaction
+   ========================= */
+function startReaction() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("Bekle");
+  els.root.className = "center-game";
+  const area = document.createElement("div");
+  area.className = "reaction-area";
+  const box = document.createElement("button");
+  box.className = "reaction-box";
+  box.innerHTML = "<div><strong>BEKLE</strong><span>Yeşili bekle</span></div>";
+  area.appendChild(box);
+  els.root.appendChild(area);
+  let ready = false;
+  let start = 0;
+  let rounds = 0;
+
+  function arm() {
+    ready = false;
+    box.classList.remove("ready");
+    box.innerHTML = "<div><strong>BEKLE</strong><span>Yeşili bekle</span></div>";
+    setStatus("Bekle");
+    timer = window.setTimeout(() => {
+      ready = true;
+      start = performance.now();
+      box.classList.add("ready");
+      box.innerHTML = "<div><strong>TIKLA</strong><span>Şimdi!</span></div>";
+      setStatus("Tıkla");
+    }, 900 + Math.random() * 2200);
+  }
+
+  box.addEventListener("click", () => {
+    if (!running || paused) return;
+    if (!ready) {
+      addScore(-10);
+      showToast("Erken tıkladın.");
+      arm();
+      return;
+    }
+    const ms = Math.round(performance.now() - start);
+    const points = Math.max(5, 120 - Math.floor(ms / 4));
+    addScore(points);
+    beep(850, .08);
+    rounds++;
+    if (rounds >= 5) endGame("Refleks testi tamamlandı");
+    else arm();
+  });
+  arm();
+}
+
+/* =========================
+   Game: Typing
+   ========================= */
+function startTyping() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("60 saniye");
+  els.root.className = "center-game";
+  const words = ["pocket", "arcade", "turbo", "pixel", "galaxy", "combo", "button", "future", "matrix", "speed", "level", "power"];
+  els.root.innerHTML = '<div class="word-game"><div class="word-prompt" id="wordPrompt"></div><input class="word-input" id="wordInput" autocomplete="off" placeholder="Kelimeyi yaz ve Enter bas"><p style="color:var(--muted)">Süre: <strong id="typeTime">60</strong>s</p></div>';
+  const prompt = document.getElementById("wordPrompt");
+  const input = document.getElementById("wordInput");
+  let current = "";
+  let left = 60;
+  function nextWord() {
+    current = words[Math.floor(Math.random() * words.length)];
+    prompt.textContent = current;
+    input.value = "";
+  }
+  input.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || !running || paused) return;
+    if (input.value.trim().toLowerCase() === current) {
+      addScore(8 + current.length);
+      beep(720, .05);
+      nextWord();
+    } else {
+      addScore(-3);
+      beep(220, .08, "sawtooth");
+      input.value = "";
+    }
+  });
+  timer = window.setInterval(() => {
+    if (!running || paused) return;
+    left--;
+    document.getElementById("typeTime").textContent = left;
+    setStatus(left + " saniye");
+    if (left <= 0) endGame("Yazma turu bitti");
+  }, 1000);
+  nextWord();
+  input.focus();
+}
+
+/* =========================
+   Game: Simon Stack
+   ========================= */
+function startSimon() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("Sırayı izle");
+  els.root.className = "center-game";
+  const colors = [
+    { name: "Mavi", color: "#38bdf8" },
+    { name: "Kırmızı", color: "#f26d6d" },
+    { name: "Yeşil", color: "#2fbf71" },
+    { name: "Sarı", color: "#f6c744" }
+  ];
+  els.root.innerHTML = '<div class="quiz-card"><p class="mini-note">Renkler yanınca aynı sırayla bas. Bilgisayarda 1-4 tuşları da çalışır.</p><div class="tap-grid" style="--cols:2" id="simonGrid"></div></div>';
+  const grid = document.getElementById("simonGrid");
+  const sequence = [];
+  let inputIndex = 0;
+  let locked = true;
+
+  colors.forEach((item, index) => {
+    const btn = document.createElement("button");
+    btn.className = "tap-tile";
+    btn.style.background = item.color;
+    btn.textContent = item.name;
+    btn.addEventListener("click", () => press(index));
+    grid.appendChild(btn);
+  });
+
+  function flash(index) {
+    const btn = grid.children[index];
+    btn.classList.add("active");
+    beep(420 + index * 120, .12);
+    window.setTimeout(() => btn.classList.remove("active"), 260);
+  }
+
+  function nextRound() {
+    locked = true;
+    inputIndex = 0;
+    sequence.push(Math.floor(Math.random() * 4));
+    setStatus("Seviye " + sequence.length);
+    sequence.forEach((value, i) => window.setTimeout(() => flash(value), 500 + i * 520));
+    window.setTimeout(() => {
+      locked = false;
+      setStatus("Sıra sende");
+    }, 650 + sequence.length * 520);
+  }
+
+  function press(index) {
+    if (!running || paused || locked) return;
+    flash(index);
+    if (sequence[inputIndex] !== index) {
+      endGame("Simon bitti");
+      return;
+    }
+    inputIndex++;
+    if (inputIndex === sequence.length) {
+      addScore(10 + sequence.length * 4);
+      window.setTimeout(nextRound, 650);
+    }
+  }
+
+  function key(e) {
+    if (["1", "2", "3", "4"].includes(e.key)) press(Number(e.key) - 1);
+  }
+  window.addEventListener("keydown", key);
+  cleanup = () => window.removeEventListener("keydown", key);
+  nextRound();
+}
+
+/* =========================
+   Game: Mole Pop
+   ========================= */
+function startMole() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("40 saniye");
+  els.root.className = "center-game";
+  els.root.innerHTML = '<div class="tap-grid" style="--cols:3" id="moleGrid"></div>';
+  const grid = document.getElementById("moleGrid");
+  let activeHole = 0;
+  let left = 40;
+  for (let i = 0; i < 9; i++) {
+    const btn = document.createElement("button");
+    btn.className = "tap-tile";
+    btn.textContent = "·";
+    btn.addEventListener("click", () => {
+      if (!running || paused) return;
+      if (i === activeHole) {
+        addScore(5);
+        beep(740, .04);
+        place();
+      } else {
+        addScore(-1);
+      }
+    });
+    grid.appendChild(btn);
+  }
+  function place() {
+    activeHole = Math.floor(Math.random() * 9);
+    [...grid.children].forEach((btn, i) => {
+      btn.textContent = i === activeHole ? "●" : "·";
+      btn.classList.toggle("good", i === activeHole);
+    });
+  }
+  timer = window.setInterval(() => {
+    if (!running || paused) return;
+    left--;
+    setStatus(left + " saniye");
+    if (left <= 0) endGame("Mole turu bitti");
+  }, 1000);
+  place();
+}
+
+/* =========================
+   Game: Number Rush
+   ========================= */
+function startNumbers() {
+  clearGame();
+  running = true;
+  setScore(150);
+  setStatus("1'i bul");
+  els.root.className = "center-game";
+  const nums = Array.from({ length: 25 }, (_, i) => i + 1).sort(() => Math.random() - .5);
+  let next = 1;
+  els.root.innerHTML = '<div class="tap-grid" style="--cols:5" id="numberGrid"></div>';
+  const grid = document.getElementById("numberGrid");
+  nums.forEach(num => {
+    const btn = document.createElement("button");
+    btn.className = "tap-tile";
+    btn.textContent = num;
+    btn.addEventListener("click", () => {
+      if (!running || paused || btn.disabled) return;
+      if (num === next) {
+        btn.disabled = true;
+        btn.classList.add("good");
+        addScore(6);
+        beep(640, .035);
+        next++;
+        setStatus(next <= 25 ? next + "'i bul" : "Tamam");
+        if (next > 25) endGame("Sayı turu tamamlandı");
+      } else {
+        addScore(-5);
+        btn.classList.add("bad");
+        window.setTimeout(() => btn.classList.remove("bad"), 260);
+      }
+    });
+    grid.appendChild(btn);
+  });
+  timer = window.setInterval(() => {
+    if (running && !paused) addScore(-1);
+  }, 1000);
+}
+
+/* =========================
+   Game: Color Match
+   ========================= */
+function startColorMatch() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("40 saniye");
+  els.root.className = "center-game";
+  const colors = [
+    ["Kırmızı", "#f26d6d"],
+    ["Mavi", "#38bdf8"],
+    ["Yeşil", "#2fbf71"],
+    ["Sarı", "#f6c744"]
+  ];
+  els.root.innerHTML = '<div class="quiz-card"><div class="quiz-prompt" id="colorPrompt"></div><div class="choice-grid" id="colorChoices"></div></div>';
+  const prompt = document.getElementById("colorPrompt");
+  const choices = document.getElementById("colorChoices");
+  let answer = "";
+  let left = 40;
+
+  function nextQuestion() {
+    const word = colors[Math.floor(Math.random() * colors.length)];
+    const ink = colors[Math.floor(Math.random() * colors.length)];
+    answer = word[0];
+    prompt.textContent = word[0];
+    prompt.style.color = ink[1];
+    choices.innerHTML = "";
+    colors.sort(() => Math.random() - .5).forEach((item, index) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = item[0];
+      btn.style.background = item[1];
+      btn.addEventListener("click", () => pick(item[0]));
+      choices.appendChild(btn);
+    });
+  }
+
+  function pick(value) {
+    if (!running || paused) return;
+    if (value === answer) {
+      addScore(7);
+      beep(720, .04);
+    } else {
+      addScore(-4);
+      beep(200, .06, "sawtooth");
+    }
+    nextQuestion();
+  }
+
+  function key(e) {
+    if (["1", "2", "3", "4"].includes(e.key)) {
+      const btn = choices.children[Number(e.key) - 1];
+      if (btn) btn.click();
+    }
+  }
+  window.addEventListener("keydown", key);
+  cleanup = () => window.removeEventListener("keydown", key);
+  timer = window.setInterval(() => {
+    if (!running || paused) return;
+    left--;
+    setStatus(left + " saniye");
+    if (left <= 0) endGame("Renk turu bitti");
+  }, 1000);
+  nextQuestion();
+}
+
+/* =========================
+   Game: Math Dash
+   ========================= */
+function startMathDash() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("Hak: 3 · 60 saniye");
+  els.root.className = "center-game";
+  els.root.innerHTML = '<div class="quiz-card"><div class="quiz-prompt" id="mathPrompt"></div><div class="choice-grid" id="mathChoices"></div><p class="mini-note" id="mathLives">Hak: 3 · Bilgisayarda 1-4 tuşları da çalışır.</p></div>';
+  const prompt = document.getElementById("mathPrompt");
+  const choices = document.getElementById("mathChoices");
+  const livesText = document.getElementById("mathLives");
+  let answer = 0;
+  let left = 60;
+  let lives = 3;
+  let locked = false;
+
+  function nextQuestion() {
+    const a = Math.floor(3 + Math.random() * 18);
+    const b = Math.floor(2 + Math.random() * 14);
+    const op = Math.random() > .5 ? "+" : "×";
+    answer = op === "+" ? a + b : a * b;
+    prompt.textContent = `${a} ${op} ${b}`;
+    locked = false;
+    const options = new Set([answer]);
+    while (options.size < 4) options.add(answer + Math.floor(Math.random() * 18 - 9) || answer + 3);
+    choices.innerHTML = "";
+    [...options].sort(() => Math.random() - .5).forEach(value => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = value;
+      btn.addEventListener("click", () => pick(value, btn));
+      choices.appendChild(btn);
+    });
+  }
+
+  function pick(value, selectedBtn) {
+    if (!running || paused || locked) return;
+    locked = true;
+    const buttons = [...choices.children];
+    buttons.forEach(btn => btn.disabled = true);
+    const correctBtn = buttons.find(btn => Number(btn.textContent) === answer);
+    if (value === answer) {
+      selectedBtn.classList.add("correct");
+      addScore(10);
+      beep(760, .04);
+      window.setTimeout(nextQuestion, 650);
+    } else {
+      lives--;
+      selectedBtn.classList.add("wrong");
+      if (correctBtn) correctBtn.classList.add("correct");
+      addScore(-5);
+      beep(180, .07, "sawtooth");
+      livesText.textContent = `Hak: ${lives} · Bilgisayarda 1-4 tuşları da çalışır.`;
+      setStatus("Hak: " + lives + " · " + left + " saniye");
+      if (lives <= 0) {
+        window.setTimeout(() => endGame("Hakların bitti"), 800);
+        return;
+      }
+      window.setTimeout(nextQuestion, 900);
+    }
+  }
+
+  function key(e) {
+    if (["1", "2", "3", "4"].includes(e.key)) {
+      const btn = choices.children[Number(e.key) - 1];
+      if (btn) btn.click();
+    }
+  }
+  window.addEventListener("keydown", key);
+  cleanup = () => window.removeEventListener("keydown", key);
+  timer = window.setInterval(() => {
+    if (!running || paused) return;
+    left--;
+    setStatus("Hak: " + lives + " · " + left + " saniye");
+    if (left <= 0) endGame("Matematik turu bitti");
+  }, 1000);
+  nextQuestion();
+}
+
+/* =========================
+   Game: Flappy Pixel
+   ========================= */
+function startFlappy() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("Zıpla");
+  els.root.className = "canvas-wrap";
+  const canvas = document.createElement("canvas");
+  canvas.width = 560;
+  canvas.height = 420;
+  canvas.className = "game-canvas wide-canvas";
+  els.root.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const bird = { x: 90, y: 180, v: 0 };
+  let pipes = [{ x: 560, gap: 160, y: 120 }];
+
+  function flap(e) {
+    if (e) e.preventDefault();
+    if (!running || paused) return;
+    bird.v = -6.4;
+    beep(520, .035);
+  }
+  function key(e) {
+    if (e.code === "Space" || e.key === "ArrowUp") flap(e);
+  }
+  canvas.addEventListener("pointerdown", flap);
+  window.addEventListener("keydown", key);
+  cleanup = () => {
+    canvas.removeEventListener("pointerdown", flap);
+    window.removeEventListener("keydown", key);
+  };
+
+  function loop() {
+    if (!running) return;
+    if (!paused) {
+      bird.v += .34;
+      bird.y += bird.v;
+      pipes.forEach(pipe => pipe.x -= 2.15);
+      if (pipes[pipes.length - 1].x < 300) pipes.push({ x: 580, gap: 175 + Math.random() * 55, y: 55 + Math.random() * 175 });
+      if (pipes[0].x < -80) {
+        pipes.shift();
+        addScore(10);
+      }
+      if (bird.y < 0 || bird.y > 400) return endGame("Flappy bitti");
+      for (const pipe of pipes) {
+        const hitX = bird.x + 18 > pipe.x && bird.x - 18 < pipe.x + 70;
+        const hitY = bird.y - 18 < pipe.y || bird.y + 18 > pipe.y + pipe.gap;
+        if (hitX && hitY) return endGame("Boruya çarptın");
+      }
+    }
+    ctx.clearRect(0, 0, 560, 420);
+    ctx.fillStyle = "#eef9ff";
+    ctx.fillRect(0, 0, 560, 420);
+    ctx.fillStyle = "#2fbf71";
+    pipes.forEach(pipe => {
+      ctx.fillRect(pipe.x, 0, 70, pipe.y);
+      ctx.fillRect(pipe.x, pipe.y + pipe.gap, 70, 420);
+    });
+    ctx.fillStyle = "#f6c744";
+    ctx.strokeStyle = "#1d2638";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(bird.x, bird.y, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    raf = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* =========================
+   Game: Paddle Pong
+   ========================= */
+function startPong() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("Topu kaçırma");
+  els.root.className = "canvas-wrap";
+  const canvas = document.createElement("canvas");
+  canvas.width = 560;
+  canvas.height = 420;
+  canvas.className = "game-canvas wide-canvas";
+  els.root.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const paddle = { x: 230, y: 382, w: 100, h: 16 };
+  const ball = { x: 280, y: 210, vx: 2.8, vy: -2.8, r: 12 };
+  const keys = {};
+
+  function pointer(e) {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = canvas.width / rect.width;
+    paddle.x = (e.clientX - rect.left) * ratio - paddle.w / 2;
+  }
+  function down(e) { keys[e.key] = true; }
+  function up(e) { keys[e.key] = false; }
+  canvas.addEventListener("pointermove", pointer);
+  canvas.addEventListener("pointerdown", pointer);
+  window.addEventListener("keydown", down);
+  window.addEventListener("keyup", up);
+  cleanup = () => {
+    canvas.removeEventListener("pointermove", pointer);
+    canvas.removeEventListener("pointerdown", pointer);
+    window.removeEventListener("keydown", down);
+    window.removeEventListener("keyup", up);
+  };
+
+  function loop() {
+    if (!running) return;
+    if (!paused) {
+      if (keys.ArrowLeft || keys.a) paddle.x -= 5.4;
+      if (keys.ArrowRight || keys.d) paddle.x += 5.4;
+      paddle.x = Math.max(0, Math.min(560 - paddle.w, paddle.x));
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      if (ball.x < ball.r || ball.x > 560 - ball.r) ball.vx *= -1;
+      if (ball.y < ball.r) ball.vy *= -1;
+      if (ball.y + ball.r > paddle.y && ball.x > paddle.x && ball.x < paddle.x + paddle.w && ball.vy > 0) {
+        ball.vy *= -1.02;
+        ball.vx += (ball.x - (paddle.x + paddle.w / 2)) * .022;
+        addScore(6);
+        beep(690, .035);
+      }
+      if (ball.y > 440) return endGame("Pong bitti");
+    }
+    ctx.clearRect(0, 0, 560, 420);
+    ctx.fillStyle = "#eef9ff";
+    ctx.fillRect(0, 0, 560, 420);
+    ctx.fillStyle = "#1d2638";
+    ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+    ctx.fillStyle = "#f26d6d";
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    ctx.fill();
+    raf = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* =========================
+   Game: Safe Tiles
+   ========================= */
+function startMines() {
+  clearGame();
+  running = true;
+  setScore(0);
+  setStatus("Bombalardan kaç");
+  els.root.className = "center-game";
+  const bombs = new Set();
+  while (bombs.size < 6) bombs.add(Math.floor(Math.random() * 25));
+  let opened = 0;
+  els.root.innerHTML = '<div class="tap-grid" style="--cols:5" id="mineGrid"></div>';
+  const grid = document.getElementById("mineGrid");
+  for (let i = 0; i < 25; i++) {
+    const btn = document.createElement("button");
+    btn.className = "tap-tile";
+    btn.textContent = "?";
+    btn.addEventListener("click", () => {
+      if (!running || paused || btn.disabled) return;
+      btn.disabled = true;
+      if (bombs.has(i)) {
+        btn.textContent = "×";
+        btn.classList.add("bad");
+        [...grid.children].forEach((tile, idx) => {
+          if (bombs.has(idx)) tile.textContent = "×";
+        });
+        endGame("Bombaya bastın");
+      } else {
+        btn.textContent = "✓";
+        btn.classList.add("good");
+        opened++;
+        addScore(8);
+        beep(620, .035);
+        if (opened >= 19) endGame("Tüm güvenli karolar açıldı");
+      }
+    });
+    grid.appendChild(btn);
+  }
+}
+
+/* =========================
+   Game Dispatcher
+   ========================= */
+function startActiveGame() {
+  const map = {
+    snake: startSnake,
+    tictac: startTicTac,
+    memory: startMemory,
+    clicker: startClicker,
+    aim: startAim,
+    dodge: startDodge,
+    reaction: startReaction,
+    typing: startTyping,
+    simon: startSimon,
+    mole: startMole,
+    numbers: startNumbers,
+    color: startColorMatch,
+    math: startMathDash,
+    flappy: startFlappy,
+    pong: startPong,
+    mines: startMines
+  };
+  els.start.textContent = "Yeniden Başlat";
+  map[active]();
+}
+
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
+  els.pause.textContent = paused ? "Devam Et" : "Duraklat";
+  setStatus(paused ? "Duraklatıldı" : "Oynanıyor");
+}
+
+function bindEvents() {
+  els.start.addEventListener("click", startActiveGame);
+  els.pause.addEventListener("click", togglePause);
+  els.panel.addEventListener("click", event => {
+    if (running) return;
+    if (event.target.closest("button, input")) return;
+    startActiveGame();
+  });
+  document.getElementById("randomGameBtn").addEventListener("click", () => {
+    const pick = games[Math.floor(Math.random() * games.length)];
+    selectGame(pick.id);
+    document.getElementById("games").scrollIntoView({ behavior: "smooth" });
+  });
+  document.querySelectorAll("[data-scroll]").forEach(btn => {
+    btn.addEventListener("click", () => document.getElementById(btn.dataset.scroll).scrollIntoView({ behavior: "smooth" }));
+  });
+  document.getElementById("soundBtn").addEventListener("click", e => {
+    soundOn = !soundOn;
+    e.currentTarget.textContent = "Sound FX: " + (soundOn ? "On" : "Off");
+    showToast(soundOn ? "Ses efektleri açık." : "Ses efektleri kapalı.");
+  });
+  document.getElementById("resetScoresBtn").addEventListener("click", () => {
+    highs = {};
+    saveScores();
+    renderGameList();
+    selectGame(active);
+    showToast("Skorlar sıfırlandı.");
+  });
+}
+
+/* =========================
+   Init
+   ========================= */
+createParticles();
+renderGameList();
+renderScoreSummary();
+bindEvents();
+document.getElementById("totalGames").textContent = games.length;
+selectGame(active);
+</script>
+</body>
+</html>
